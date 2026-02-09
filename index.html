@@ -1,0 +1,1103 @@
+<!doctype html>
+<html lang="th" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ระบบลากลับบ้าน</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&amp;family=Sarabun:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    * {
+      font-family: 'Kanit', 'Sarabun', sans-serif;
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    
+    @keyframes sway {
+      0%, 100% { transform: rotate(-3deg); }
+      50% { transform: rotate(3deg); }
+    }
+    
+    @keyframes bounce-slow {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+    
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 5px rgba(34, 197, 94, 0.5); }
+      50% { box-shadow: 0 0 20px rgba(34, 197, 94, 0.8); }
+    }
+    
+    @keyframes slide-in {
+      from { transform: translateX(-100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    
+    @keyframes fade-in-up {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    
+    .float-animation {
+      animation: float 3s ease-in-out infinite;
+    }
+    
+    .sway-animation {
+      animation: sway 4s ease-in-out infinite;
+    }
+    
+    .bounce-animation {
+      animation: bounce-slow 2s ease-in-out infinite;
+    }
+    
+    .notification-pulse {
+      animation: pulse-glow 2s ease-in-out infinite;
+    }
+    
+    .slide-in {
+      animation: slide-in 0.5s ease-out forwards;
+    }
+    
+    .fade-in-up {
+      animation: fade-in-up 0.5s ease-out forwards;
+    }
+    
+    .grass-bg {
+      background: linear-gradient(to top, #22c55e 0%, #16a34a 50%, transparent 100%);
+    }
+    
+    .school-gradient {
+      background: linear-gradient(135deg, #fef3c7 0%, #fde68a 25%, #fcd34d 50%, #fbbf24 75%, #f59e0b 100%);
+    }
+    
+    .card-shadow {
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1), 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+      transition: all 0.3s ease;
+    }
+    
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(34, 197, 94, 0.4);
+    }
+    
+    .input-field {
+      transition: all 0.3s ease;
+      border: 2px solid #e5e7eb;
+    }
+    
+    .input-field:focus {
+      border-color: #22c55e;
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.1);
+    }
+    
+    .status-pending {
+      background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+      color: #92400e;
+    }
+    
+    .status-approved {
+      background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+      color: #166534;
+    }
+    
+    .status-rejected {
+      background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+      color: #991b1b;
+    }
+    
+    .notification-badge {
+      animation: pulse-glow 2s ease-in-out infinite;
+    }
+    
+    .toast {
+      animation: slide-in 0.5s ease-out forwards;
+    }
+    
+    .plant {
+      position: absolute;
+      bottom: 0;
+    }
+    
+    .cloud {
+      position: absolute;
+      background: white;
+      border-radius: 50%;
+      opacity: 0.8;
+    }
+    
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 10px;
+    }
+    
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+      border-radius: 10px;
+    }
+    
+    .mascot-container {
+      position: relative;
+    }
+    
+    .speech-bubble {
+      position: absolute;
+      background: white;
+      border-radius: 20px;
+      padding: 10px 15px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      font-size: 12px;
+      max-width: 150px;
+    }
+    
+    .speech-bubble::after {
+      content: '';
+      position: absolute;
+      bottom: -10px;
+      left: 20px;
+      border-width: 10px;
+      border-style: solid;
+      border-color: white transparent transparent transparent;
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+ </head>
+ <body class="h-full overflow-auto bg-gradient-to-b from-sky-200 via-sky-100 to-green-100">
+  <div id="app" class="min-h-full w-full relative"><!-- Decorative Elements -->
+   <div id="decorations" class="fixed inset-0 pointer-events-none overflow-hidden"><!-- Clouds -->
+    <div class="cloud float-animation" style="top: 5%; left: 10%; width: 80px; height: 40px;"></div>
+    <div class="cloud float-animation" style="top: 10%; left: 70%; width: 100px; height: 50px; animation-delay: 1s;"></div>
+    <div class="cloud float-animation" style="top: 15%; left: 40%; width: 60px; height: 30px; animation-delay: 2s;"></div><!-- Sun -->
+    <div class="absolute top-4 right-8 w-20 h-20 bg-yellow-300 rounded-full shadow-lg" style="box-shadow: 0 0 60px rgba(251, 191, 36, 0.6);"></div><!-- Plants/Trees at bottom -->
+    <svg class="plant sway-animation" style="left: 5%; height: 120px;" viewbox="0 0 50 100"><ellipse cx="25" cy="30" rx="20" ry="25" fill="#22c55e" /> <ellipse cx="15" cy="40" rx="15" ry="20" fill="#16a34a" /> <ellipse cx="35" cy="40" rx="15" ry="20" fill="#16a34a" /> <rect x="22" y="50" width="6" height="50" fill="#854d0e" />
+    </svg>
+    <svg class="plant sway-animation" style="right: 5%; height: 100px; animation-delay: 0.5s;" viewbox="0 0 50 100"><ellipse cx="25" cy="35" rx="18" ry="22" fill="#22c55e" /> <ellipse cx="18" cy="42" rx="12" ry="16" fill="#16a34a" /> <ellipse cx="32" cy="42" rx="12" ry="16" fill="#16a34a" /> <rect x="22" y="55" width="6" height="45" fill="#854d0e" />
+    </svg><!-- Flowers -->
+    <svg class="plant bounce-animation" style="left: 15%; height: 60px;" viewbox="0 0 30 60"><path d="M15 60 Q15 40 15 30" stroke="#22c55e" stroke-width="3" fill="none" /> <circle cx="15" cy="15" r="10" fill="#ec4899" /> <circle cx="15" cy="15" r="5" fill="#fbbf24" />
+    </svg>
+    <svg class="plant bounce-animation" style="right: 15%; height: 50px; animation-delay: 0.3s;" viewbox="0 0 30 50"><path d="M15 50 Q15 35 15 25" stroke="#22c55e" stroke-width="3" fill="none" /> <circle cx="15" cy="12" r="8" fill="#8b5cf6" /> <circle cx="15" cy="12" r="4" fill="#fbbf24" />
+    </svg><!-- Grass -->
+    <div class="absolute bottom-0 left-0 right-0 h-16 grass-bg"></div>
+   </div><!-- Toast Notification Container -->
+   <div id="toast-container" class="fixed top-4 right-4 z-50 space-y-2"></div><!-- Login Page -->
+   <div id="login-page" class="min-h-full flex items-center justify-center p-4 relative z-10">
+    <div class="w-full max-w-md"><!-- Mascot -->
+     <div class="flex justify-center mb-4">
+      <div class="mascot-container">
+       <svg class="float-animation" width="120" height="120" viewbox="0 0 120 120"><!-- Body --> <ellipse cx="60" cy="75" rx="35" ry="30" fill="#fbbf24" /> <!-- Face --> <circle cx="60" cy="45" r="35" fill="#fde68a" /> <!-- Eyes --> <ellipse cx="48" cy="40" rx="6" ry="8" fill="#1f2937" /> <ellipse cx="72" cy="40" rx="6" ry="8" fill="#1f2937" /> <circle cx="50" cy="38" r="2" fill="white" /> <circle cx="74" cy="38" r="2" fill="white" /> <!-- Blush --> <ellipse cx="35" cy="50" rx="8" ry="5" fill="#fca5a5" opacity="0.6" /> <ellipse cx="85" cy="50" rx="8" ry="5" fill="#fca5a5" opacity="0.6" /> <!-- Smile --> <path d="M45 55 Q60 70 75 55" stroke="#1f2937" stroke-width="3" fill="none" stroke-linecap="round" /> <!-- Hat --> <ellipse cx="60" cy="15" rx="30" ry="8" fill="#1f2937" /> <rect x="40" y="5" width="40" height="12" fill="#1f2937" /> <!-- Hands --> <ellipse cx="25" cy="80" rx="10" ry="8" fill="#fde68a" /> <ellipse cx="95" cy="80" rx="10" ry="8" fill="#fde68a" />
+       </svg>
+       <div class="speech-bubble -top-2 -right-16">
+        สวัสดีครับ! 👋
+       </div>
+      </div>
+     </div>
+     <div class="bg-white/95 backdrop-blur-sm rounded-3xl card-shadow p-8 border-4 border-green-400">
+      <div class="text-center mb-6">
+       <div class="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-green-400 to-green-600 rounded-full mb-4 shadow-lg">
+        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+        </svg>
+       </div>
+       <h1 id="school-title" class="text-2xl font-bold text-gray-800">🏫 ระบบลากลับบ้าน</h1>
+       <p class="text-gray-500 mt-2">กรุณาเข้าสู่ระบบเพื่อดำเนินการ</p>
+      </div><!-- Login Type Tabs -->
+      <div class="flex rounded-2xl bg-gray-100 p-1 mb-6"><button onclick="switchLoginType('student')" id="tab-student" class="flex-1 py-3 px-4 rounded-xl text-sm font-medium transition-all bg-white shadow text-green-600"> 🎒 นักเรียน </button> <button onclick="switchLoginType('teacher')" id="tab-teacher" class="flex-1 py-3 px-4 rounded-xl text-sm font-medium transition-all text-gray-500"> 👨‍🏫 ครู/บุคลากร </button>
+      </div><!-- Student Login Form -->
+      <form id="student-login-form" onsubmit="handleStudentLogin(event)" class="space-y-4">
+       <div><label class="block text-sm font-medium text-gray-700 mb-2">🔢 เลขประจำตัวนักเรียน</label> <input type="text" id="student-id-input" placeholder="เช่น 12345" class="input-field w-full px-4 py-3 rounded-xl outline-none text-lg" required>
+       </div>
+       <div><label class="block text-sm font-medium text-gray-700 mb-2">🪪 เลขประจำตัวประชาชน</label> <input type="text" id="citizen-id-input" placeholder="เลข 13 หลัก" maxlength="13" class="input-field w-full px-4 py-3 rounded-xl outline-none text-lg" required>
+       </div><button type="submit" class="btn-primary w-full py-4 rounded-xl text-white font-semibold text-lg shadow-lg"> 🚀 เข้าสู่ระบบ </button>
+      </form><!-- Teacher Login Form -->
+      <form id="teacher-login-form" onsubmit="handleTeacherLogin(event)" class="space-y-4 hidden">
+       <div><label class="block text-sm font-medium text-gray-700 mb-2">👤 ชื่อผู้ใช้</label> <input type="text" id="teacher-username" placeholder="Username" class="input-field w-full px-4 py-3 rounded-xl outline-none text-lg" required>
+       </div>
+       <div><label class="block text-sm font-medium text-gray-700 mb-2">🔒 รหัสผ่าน</label> <input type="password" id="teacher-password" placeholder="Password" class="input-field w-full px-4 py-3 rounded-xl outline-none text-lg" required>
+       </div><button type="submit" class="btn-primary w-full py-4 rounded-xl text-white font-semibold text-lg shadow-lg"> 🔐 เข้าสู่ระบบครู </button>
+       <p class="text-xs text-center text-gray-400">ใช้ admin / 1234 สำหรับทดสอบ</p>
+      </form>
+     </div>
+    </div>
+   </div><!-- Student Dashboard -->
+   <div id="student-dashboard" class="hidden min-h-full p-4 relative z-10">
+    <div class="max-w-2xl mx-auto"><!-- Header -->
+     <div class="bg-white/95 backdrop-blur-sm rounded-2xl card-shadow p-4 mb-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+       <div class="w-12 h-12 bg-gradient-to-br from-green-400 to-green-600 rounded-full flex items-center justify-center text-white text-xl">
+        🎒
+       </div>
+       <div>
+        <p class="font-semibold text-gray-800" id="student-welcome">ยินดีต้อนรับ</p>
+        <p class="text-sm text-gray-500" id="student-info-display">รหัส: -</p>
+       </div>
+      </div><button onclick="logout()" class="px-4 py-2 bg-red-100 text-red-600 rounded-xl font-medium hover:bg-red-200 transition-colors"> ออก </button>
+     </div><!-- Navigation Tabs -->
+     <div class="flex gap-2 mb-4"><button onclick="switchStudentTab('request')" id="student-tab-request" class="flex-1 py-3 px-4 bg-white rounded-xl font-medium shadow transition-all border-2 border-green-500 text-green-600"> 📝 ขอลากลับบ้าน </button> <button onclick="switchStudentTab('history')" id="student-tab-history" class="flex-1 py-3 px-4 bg-white/80 rounded-xl font-medium shadow transition-all border-2 border-transparent text-gray-600"> 📋 ประวัติการขอ </button>
+     </div><!-- Leave Request Form -->
+     <div id="student-request-section" class="bg-white/95 backdrop-blur-sm rounded-2xl card-shadow p-6">
+      <h2 class="text-xl font-bold text-gray-800 mb-6 flex items-center gap-2"><span class="text-2xl">📝</span> แบบฟอร์มขอลากลับบ้าน</h2>
+      <form id="leave-request-form" onsubmit="submitLeaveRequest(event)" class="space-y-4">
+       <div class="grid grid-cols-2 gap-4">
+        <div><label class="block text-sm font-medium text-gray-700 mb-2">👤 ชื่อ-สกุล นักเรียน</label> <input type="text" id="form-student-name" placeholder="ชื่อ นามสกุล" class="input-field w-full px-4 py-3 rounded-xl outline-none" required>
+        </div>
+        <div><label class="block text-sm font-medium text-gray-700 mb-2">🏫 ชั้น/ห้อง</label> <input type="text" id="form-class-room" placeholder="เช่น ม.3/1" class="input-field w-full px-4 py-3 rounded-xl outline-none" required>
+        </div>
+       </div>
+       <div class="grid grid-cols-2 gap-4">
+        <div><label class="block text-sm font-medium text-gray-700 mb-2">📅 วันที่ลา</label> <input type="date" id="form-leave-date" class="input-field w-full px-4 py-3 rounded-xl outline-none" required>
+        </div>
+        <div><label class="block text-sm font-medium text-gray-700 mb-2">⏰ เวลาออก</label> <input type="time" id="form-leave-time" class="input-field w-full px-4 py-3 rounded-xl outline-none" required>
+        </div>
+       </div>
+       <div><label class="block text-sm font-medium text-gray-700 mb-2">🕐 เวลากลับ (ถ้ากลับมา)</label> <input type="time" id="form-return-time" class="input-field w-full px-4 py-3 rounded-xl outline-none" placeholder="ไม่บังคับ">
+       </div>
+       <div><label class="block text-sm font-medium text-gray-700 mb-2">📋 เหตุผลในการลา</label> <textarea id="form-reason" rows="3" placeholder="ระบุเหตุผล..." class="input-field w-full px-4 py-3 rounded-xl outline-none resize-none" required></textarea>
+       </div>
+       <div class="border-t pt-4">
+        <h3 class="font-semibold text-gray-800 mb-3">👨‍👩‍👧 ข้อมูลผู้ปกครองที่มารับ</h3>
+        <div class="grid grid-cols-2 gap-4">
+         <div><label class="block text-sm font-medium text-gray-700 mb-2">👤 ชื่อผู้ปกครอง</label> <input type="text" id="form-parent-name" placeholder="ชื่อผู้ปกครอง" class="input-field w-full px-4 py-3 rounded-xl outline-none" required>
+         </div>
+         <div><label class="block text-sm font-medium text-gray-700 mb-2">📞 เบอร์โทร</label> <input type="tel" id="form-parent-phone" placeholder="0xx-xxx-xxxx" class="input-field w-full px-4 py-3 rounded-xl outline-none" required>
+         </div>
+        </div>
+       </div>
+       <div><label class="block text-sm font-medium text-gray-700 mb-2">📷 รูปผู้ปกครองที่มารับ</label>
+        <div id="image-upload-area" class="border-2 border-dashed border-gray-300 rounded-xl p-6 text-center cursor-pointer hover:border-green-400 transition-colors"><input type="file" id="parent-image-input" accept="image/*" capture="environment" class="hidden" onchange="handleImageUpload(event)">
+         <div id="image-preview-container" class="hidden"><img id="image-preview" class="max-h-40 mx-auto rounded-lg mb-2" alt="Preview"> <button type="button" onclick="removeImage()" class="text-red-500 text-sm hover:underline">ลบรูป</button>
+         </div>
+         <div id="image-upload-prompt">
+          <div class="text-4xl mb-2">
+           📸
+          </div>
+          <p class="text-gray-500">คลิกเพื่อถ่ายรูปหรือเลือกจากอัลบั้ม</p>
+          <p class="text-xs text-gray-400 mt-1">รูปจะถูกบีบอัดอัตโนมัติ</p>
+         </div>
+        </div>
+       </div><button type="submit" id="submit-btn" class="btn-primary w-full py-4 rounded-xl text-white font-semibold text-lg shadow-lg flex items-center justify-center gap-2"> <span>📤</span> ส่งคำขอลา </button>
+      </form>
+     </div><!-- Student History Section -->
+     <div id="student-history-section" class="hidden bg-white/95 backdrop-blur-sm rounded-2xl card-shadow p-6">
+      <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2"><span class="text-2xl">📋</span> ประวัติการขอลาของฉัน</h2>
+      <div id="student-history-list" class="space-y-3">
+       <div class="text-center text-gray-500 py-8">
+        <div class="text-4xl mb-2">
+         📭
+        </div>
+        <p>ยังไม่มีประวัติการขอลา</p>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div><!-- Teacher Dashboard -->
+   <div id="teacher-dashboard" class="hidden min-h-full p-4 relative z-10">
+    <div class="max-w-4xl mx-auto"><!-- Header -->
+     <div class="bg-white/95 backdrop-blur-sm rounded-2xl card-shadow p-4 mb-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+       <div class="w-12 h-12 bg-gradient-to-br from-blue-400 to-blue-600 rounded-full flex items-center justify-center text-white text-xl">
+        👨‍🏫
+       </div>
+       <div>
+        <p class="font-semibold text-gray-800">ระบบหลังบ้าน - ครู/บุคลากร</p>
+        <p class="text-sm text-gray-500">จัดการคำขอลาของนักเรียน</p>
+       </div>
+      </div>
+      <div class="flex items-center gap-3">
+       <div id="notification-bell" class="relative cursor-pointer p-2 hover:bg-gray-100 rounded-full transition-colors"><span class="text-2xl">🔔</span> <span id="notification-count" class="hidden absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center notification-badge">0</span>
+       </div><button onclick="logout()" class="px-4 py-2 bg-red-100 text-red-600 rounded-xl font-medium hover:bg-red-200 transition-colors"> ออก </button>
+      </div>
+     </div><!-- Stats Cards -->
+     <div class="grid grid-cols-4 gap-3 mb-4">
+      <div class="bg-white/95 rounded-xl p-4 text-center card-shadow">
+       <div class="text-2xl mb-1">
+        📊
+       </div>
+       <p class="text-2xl font-bold text-gray-800" id="stat-total">0</p>
+       <p class="text-xs text-gray-500">ทั้งหมด</p>
+      </div>
+      <div class="bg-yellow-50 rounded-xl p-4 text-center card-shadow border border-yellow-200">
+       <div class="text-2xl mb-1">
+        ⏳
+       </div>
+       <p class="text-2xl font-bold text-yellow-600" id="stat-pending">0</p>
+       <p class="text-xs text-gray-500">รอดำเนินการ</p>
+      </div>
+      <div class="bg-green-50 rounded-xl p-4 text-center card-shadow border border-green-200">
+       <div class="text-2xl mb-1">
+        ✅
+       </div>
+       <p class="text-2xl font-bold text-green-600" id="stat-approved">0</p>
+       <p class="text-xs text-gray-500">อนุมัติแล้ว</p>
+      </div>
+      <div class="bg-red-50 rounded-xl p-4 text-center card-shadow border border-red-200">
+       <div class="text-2xl mb-1">
+        ❌
+       </div>
+       <p class="text-2xl font-bold text-red-600" id="stat-rejected">0</p>
+       <p class="text-xs text-gray-500">ไม่อนุมัติ</p>
+      </div>
+     </div><!-- Teacher Navigation Tabs -->
+     <div class="flex gap-2 mb-4"><button onclick="switchTeacherTab('pending')" id="teacher-tab-pending" class="flex-1 py-3 px-4 bg-white rounded-xl font-medium shadow transition-all border-2 border-blue-500 text-blue-600"> ⏳ ตรวจสอบคำขอ </button> <button onclick="switchTeacherTab('all')" id="teacher-tab-all" class="flex-1 py-3 px-4 bg-white/80 rounded-xl font-medium shadow transition-all border-2 border-transparent text-gray-600"> 📋 ข้อมูลทั้งหมด </button>
+     </div><!-- Search & Filter -->
+     <div class="bg-white/95 backdrop-blur-sm rounded-xl p-4 mb-4 card-shadow">
+      <div class="flex gap-3 flex-wrap"><input type="text" id="search-input" placeholder="🔍 ค้นหาชื่อ, รหัส, ชั้น..." class="flex-1 min-w-48 input-field px-4 py-2 rounded-lg outline-none" oninput="filterRequests()"> <select id="filter-status" class="input-field px-4 py-2 rounded-lg outline-none" onchange="filterRequests()"> <option value="all">ทุกสถานะ</option> <option value="pending">รอดำเนินการ</option> <option value="approved">อนุมัติแล้ว</option> <option value="rejected">ไม่อนุมัติ</option> </select> <input type="date" id="filter-date" class="input-field px-4 py-2 rounded-lg outline-none" onchange="filterRequests()">
+      </div>
+     </div><!-- Requests List -->
+     <div id="teacher-requests-container" class="bg-white/95 backdrop-blur-sm rounded-2xl card-shadow p-6">
+      <div id="teacher-requests-list" class="space-y-4">
+       <div class="text-center text-gray-500 py-8">
+        <div class="text-4xl mb-2">
+         📭
+        </div>
+        <p>ไม่มีคำขอลา</p>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div><!-- Request Detail Modal -->
+   <div id="detail-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90%] overflow-y-auto">
+     <div class="p-6">
+      <div class="flex justify-between items-center mb-4">
+       <h3 class="text-xl font-bold text-gray-800">📄 รายละเอียดคำขอ</h3><button onclick="closeModal()" class="text-gray-400 hover:text-gray-600 text-2xl">×</button>
+      </div>
+      <div id="modal-content"></div>
+     </div>
+    </div>
+   </div><!-- Reject Reason Modal -->
+   <div id="reject-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6">
+     <h3 class="text-xl font-bold text-gray-800 mb-4">❌ ไม่อนุมัติคำขอ</h3>
+     <p class="text-gray-600 mb-4">กรุณาระบุเหตุผลที่ไม่อนุมัติ:</p><textarea id="reject-reason-input" rows="3" placeholder="ระบุหมายเหตุ..." class="input-field w-full px-4 py-3 rounded-xl outline-none resize-none mb-4"></textarea>
+     <div class="flex gap-3"><button onclick="closeRejectModal()" class="flex-1 py-3 bg-gray-100 text-gray-700 rounded-xl font-medium hover:bg-gray-200 transition-colors"> ยกเลิก </button> <button onclick="confirmReject()" class="flex-1 py-3 bg-red-500 text-white rounded-xl font-medium hover:bg-red-600 transition-colors"> ยืนยันไม่อนุมัติ </button>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+    // Configuration
+    const defaultConfig = {
+      school_name: 'โรงเรียนของเรา'
+    };
+
+    let config = { ...defaultConfig };
+    let allRequests = [];
+    let currentUser = null;
+    let currentUserType = null;
+    let loginType = 'student';
+    let rejectingRequestId = null;
+    let lastNotificationCount = 0;
+
+    // Initialize SDKs
+    async function initApp() {
+      try {
+        // Initialize Element SDK
+        if (window.elementSdk) {
+          await window.elementSdk.init({
+            defaultConfig,
+            onConfigChange: async (newConfig) => {
+              config = { ...defaultConfig, ...newConfig };
+              updateUI();
+            },
+            mapToCapabilities: (cfg) => ({
+              recolorables: [],
+              borderables: [],
+              fontEditable: undefined,
+              fontSizeable: undefined
+            }),
+            mapToEditPanelValues: (cfg) => new Map([
+              ['school_name', cfg.school_name || defaultConfig.school_name]
+            ])
+          });
+          config = { ...defaultConfig, ...window.elementSdk.config };
+        }
+
+        // Initialize Data SDK
+        if (window.dataSdk) {
+          const result = await window.dataSdk.init({
+            onDataChanged: (data) => {
+              allRequests = data.filter(d => d.type === 'leave_request');
+              updateAllViews();
+              checkNewNotifications();
+            }
+          });
+          if (!result.isOk) {
+            console.error('Data SDK init failed:', result.error);
+          }
+        }
+
+        // Set default date
+        document.getElementById('form-leave-date').valueAsDate = new Date();
+        
+        // Setup image upload click
+        document.getElementById('image-upload-area').onclick = () => {
+          document.getElementById('parent-image-input').click();
+        };
+
+        updateUI();
+      } catch (err) {
+        console.error('Init error:', err);
+      }
+    }
+
+    function updateUI() {
+      const title = document.getElementById('school-title');
+      if (title) {
+        title.textContent = `🏫 ${config.school_name || defaultConfig.school_name}`;
+      }
+    }
+
+    // Toast Notification System
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bgColor = type === 'success' ? 'bg-green-500' : type === 'error' ? 'bg-red-500' : 'bg-blue-500';
+      toast.className = `toast ${bgColor} text-white px-6 py-3 rounded-xl shadow-lg flex items-center gap-2`;
+      
+      const icon = type === 'success' ? '✅' : type === 'error' ? '❌' : '🔔';
+      toast.innerHTML = `<span>${icon}</span><span>${message}</span>`;
+      
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 4000);
+    }
+
+    // Check for new notifications
+    function checkNewNotifications() {
+      if (currentUserType === 'teacher') {
+        const pendingCount = allRequests.filter(r => r.status === 'pending').length;
+        const countBadge = document.getElementById('notification-count');
+        
+        if (pendingCount > 0) {
+          countBadge.textContent = pendingCount;
+          countBadge.classList.remove('hidden');
+          
+          if (pendingCount > lastNotificationCount) {
+            showToast(`มีคำขอใหม่ ${pendingCount - lastNotificationCount} รายการ`, 'info');
+          }
+        } else {
+          countBadge.classList.add('hidden');
+        }
+        
+        lastNotificationCount = pendingCount;
+      }
+    }
+
+    // Login Type Switch
+    function switchLoginType(type) {
+      loginType = type;
+      const studentTab = document.getElementById('tab-student');
+      const teacherTab = document.getElementById('tab-teacher');
+      const studentForm = document.getElementById('student-login-form');
+      const teacherForm = document.getElementById('teacher-login-form');
+
+      if (type === 'student') {
+        studentTab.className = 'flex-1 py-3 px-4 rounded-xl text-sm font-medium transition-all bg-white shadow text-green-600';
+        teacherTab.className = 'flex-1 py-3 px-4 rounded-xl text-sm font-medium transition-all text-gray-500';
+        studentForm.classList.remove('hidden');
+        teacherForm.classList.add('hidden');
+      } else {
+        teacherTab.className = 'flex-1 py-3 px-4 rounded-xl text-sm font-medium transition-all bg-white shadow text-blue-600';
+        studentTab.className = 'flex-1 py-3 px-4 rounded-xl text-sm font-medium transition-all text-gray-500';
+        teacherForm.classList.remove('hidden');
+        studentForm.classList.add('hidden');
+      }
+    }
+
+    // Student Login
+    function handleStudentLogin(e) {
+      e.preventDefault();
+      const studentId = document.getElementById('student-id-input').value.trim();
+      const citizenId = document.getElementById('citizen-id-input').value.trim();
+
+      if (citizenId.length !== 13) {
+        showToast('กรุณากรอกเลขประชาชน 13 หลัก', 'error');
+        return;
+      }
+
+      currentUser = { studentId, citizenId };
+      currentUserType = 'student';
+
+      document.getElementById('login-page').classList.add('hidden');
+      document.getElementById('student-dashboard').classList.remove('hidden');
+      document.getElementById('student-welcome').textContent = `ยินดีต้อนรับ! 🎉`;
+      document.getElementById('student-info-display').textContent = `รหัส: ${studentId}`;
+
+      showToast('เข้าสู่ระบบสำเร็จ');
+      updateStudentHistory();
+    }
+
+    // Teacher Login
+    function handleTeacherLogin(e) {
+      e.preventDefault();
+      const username = document.getElementById('teacher-username').value.trim();
+      const password = document.getElementById('teacher-password').value;
+
+      if (username === 'admin' && password === '1234') {
+        currentUser = { username };
+        currentUserType = 'teacher';
+
+        document.getElementById('login-page').classList.add('hidden');
+        document.getElementById('teacher-dashboard').classList.remove('hidden');
+
+        showToast('เข้าสู่ระบบครูสำเร็จ');
+        updateTeacherView();
+      } else {
+        showToast('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง', 'error');
+      }
+    }
+
+    // Logout
+    function logout() {
+      currentUser = null;
+      currentUserType = null;
+      
+      document.getElementById('login-page').classList.remove('hidden');
+      document.getElementById('student-dashboard').classList.add('hidden');
+      document.getElementById('teacher-dashboard').classList.add('hidden');
+      
+      // Reset forms
+      document.getElementById('student-id-input').value = '';
+      document.getElementById('citizen-id-input').value = '';
+      document.getElementById('teacher-username').value = '';
+      document.getElementById('teacher-password').value = '';
+      
+      showToast('ออกจากระบบแล้ว');
+    }
+
+    // Student Tab Switch
+    function switchStudentTab(tab) {
+      const requestTab = document.getElementById('student-tab-request');
+      const historyTab = document.getElementById('student-tab-history');
+      const requestSection = document.getElementById('student-request-section');
+      const historySection = document.getElementById('student-history-section');
+
+      if (tab === 'request') {
+        requestTab.className = 'flex-1 py-3 px-4 bg-white rounded-xl font-medium shadow transition-all border-2 border-green-500 text-green-600';
+        historyTab.className = 'flex-1 py-3 px-4 bg-white/80 rounded-xl font-medium shadow transition-all border-2 border-transparent text-gray-600';
+        requestSection.classList.remove('hidden');
+        historySection.classList.add('hidden');
+      } else {
+        historyTab.className = 'flex-1 py-3 px-4 bg-white rounded-xl font-medium shadow transition-all border-2 border-green-500 text-green-600';
+        requestTab.className = 'flex-1 py-3 px-4 bg-white/80 rounded-xl font-medium shadow transition-all border-2 border-transparent text-gray-600';
+        historySection.classList.remove('hidden');
+        requestSection.classList.add('hidden');
+        updateStudentHistory();
+      }
+    }
+
+    // Teacher Tab Switch
+    function switchTeacherTab(tab) {
+      const pendingTab = document.getElementById('teacher-tab-pending');
+      const allTab = document.getElementById('teacher-tab-all');
+
+      if (tab === 'pending') {
+        pendingTab.className = 'flex-1 py-3 px-4 bg-white rounded-xl font-medium shadow transition-all border-2 border-blue-500 text-blue-600';
+        allTab.className = 'flex-1 py-3 px-4 bg-white/80 rounded-xl font-medium shadow transition-all border-2 border-transparent text-gray-600';
+        document.getElementById('filter-status').value = 'pending';
+      } else {
+        allTab.className = 'flex-1 py-3 px-4 bg-white rounded-xl font-medium shadow transition-all border-2 border-blue-500 text-blue-600';
+        pendingTab.className = 'flex-1 py-3 px-4 bg-white/80 rounded-xl font-medium shadow transition-all border-2 border-transparent text-gray-600';
+        document.getElementById('filter-status').value = 'all';
+      }
+      filterRequests();
+    }
+
+    // Image Upload Handler with Compression
+    let uploadedImageBase64 = '';
+
+    async function handleImageUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      try {
+        const compressedBase64 = await compressImage(file, 800, 0.7);
+        uploadedImageBase64 = compressedBase64;
+
+        document.getElementById('image-preview').src = compressedBase64;
+        document.getElementById('image-preview-container').classList.remove('hidden');
+        document.getElementById('image-upload-prompt').classList.add('hidden');
+        
+        showToast('อัพโหลดรูปสำเร็จ');
+      } catch (err) {
+        console.error('Image compression error:', err);
+        showToast('เกิดข้อผิดพลาดในการอัพโหลดรูป', 'error');
+      }
+    }
+
+    function compressImage(file, maxWidth, quality) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            let width = img.width;
+            let height = img.height;
+
+            if (width > maxWidth) {
+              height = (height * maxWidth) / width;
+              width = maxWidth;
+            }
+
+            canvas.width = width;
+            canvas.height = height;
+
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function removeImage() {
+      uploadedImageBase64 = '';
+      document.getElementById('parent-image-input').value = '';
+      document.getElementById('image-preview-container').classList.add('hidden');
+      document.getElementById('image-upload-prompt').classList.remove('hidden');
+    }
+
+    // Submit Leave Request
+    async function submitLeaveRequest(e) {
+      e.preventDefault();
+      
+      if (allRequests.length >= 999) {
+        showToast('ข้อมูลเต็มแล้ว กรุณาติดต่อผู้ดูแลระบบ', 'error');
+        return;
+      }
+
+      const submitBtn = document.getElementById('submit-btn');
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<span class="animate-spin">⏳</span> กำลังส่ง...';
+
+      const requestData = {
+        type: 'leave_request',
+        student_id: currentUser.studentId,
+        citizen_id: currentUser.citizenId,
+        student_name: document.getElementById('form-student-name').value.trim(),
+        class_room: document.getElementById('form-class-room').value.trim(),
+        leave_date: document.getElementById('form-leave-date').value,
+        leave_time: document.getElementById('form-leave-time').value,
+        return_time: document.getElementById('form-return-time').value || '',
+        reason: document.getElementById('form-reason').value.trim(),
+        parent_name: document.getElementById('form-parent-name').value.trim(),
+        parent_phone: document.getElementById('form-parent-phone').value.trim(),
+        parent_image: uploadedImageBase64,
+        status: 'pending',
+        reject_reason: '',
+        created_at: new Date().toISOString(),
+        approved_by: '',
+        approved_at: ''
+      };
+
+      try {
+        const result = await window.dataSdk.create(requestData);
+        
+        if (result.isOk) {
+          showToast('ส่งคำขอลาสำเร็จ! รอครูอนุมัติ');
+          resetForm();
+        } else {
+          showToast('เกิดข้อผิดพลาด กรุณาลองใหม่', 'error');
+        }
+      } catch (err) {
+        console.error('Submit error:', err);
+        showToast('เกิดข้อผิดพลาด กรุณาลองใหม่', 'error');
+      }
+
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = '<span>📤</span> ส่งคำขอลา';
+    }
+
+    function resetForm() {
+      document.getElementById('leave-request-form').reset();
+      document.getElementById('form-leave-date').valueAsDate = new Date();
+      removeImage();
+    }
+
+    // Update Student History
+    function updateStudentHistory() {
+      if (!currentUser || currentUserType !== 'student') return;
+
+      const myRequests = allRequests.filter(r => r.student_id === currentUser.studentId);
+      const container = document.getElementById('student-history-list');
+
+      if (myRequests.length === 0) {
+        container.innerHTML = `
+          <div class="text-center text-gray-500 py-8">
+            <div class="text-4xl mb-2">📭</div>
+            <p>ยังไม่มีประวัติการขอลา</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = myRequests
+        .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+        .map(req => `
+          <div class="border rounded-xl p-4 ${getStatusBorderClass(req.status)} fade-in-up">
+            <div class="flex justify-between items-start mb-2">
+              <div>
+                <span class="font-semibold">${formatDate(req.leave_date)}</span>
+                <span class="text-gray-500 text-sm ml-2">${req.leave_time} น.</span>
+              </div>
+              <span class="px-3 py-1 rounded-full text-sm font-medium ${getStatusClass(req.status)}">
+                ${getStatusText(req.status)}
+              </span>
+            </div>
+            <p class="text-gray-600 text-sm mb-2">📋 ${req.reason}</p>
+            ${req.status === 'rejected' && req.reject_reason ? `
+              <p class="text-red-600 text-sm bg-red-50 p-2 rounded-lg">❌ หมายเหตุ: ${req.reject_reason}</p>
+            ` : ''}
+            ${req.status === 'approved' ? `
+              <p class="text-green-600 text-sm">✅ อนุมัติโดย: ${req.approved_by || 'ครู'}</p>
+            ` : ''}
+          </div>
+        `).join('');
+    }
+
+    // Update Teacher View
+    function updateTeacherView() {
+      updateStats();
+      filterRequests();
+    }
+
+    function updateStats() {
+      const total = allRequests.length;
+      const pending = allRequests.filter(r => r.status === 'pending').length;
+      const approved = allRequests.filter(r => r.status === 'approved').length;
+      const rejected = allRequests.filter(r => r.status === 'rejected').length;
+
+      document.getElementById('stat-total').textContent = total;
+      document.getElementById('stat-pending').textContent = pending;
+      document.getElementById('stat-approved').textContent = approved;
+      document.getElementById('stat-rejected').textContent = rejected;
+    }
+
+    function filterRequests() {
+      const searchTerm = document.getElementById('search-input').value.toLowerCase();
+      const statusFilter = document.getElementById('filter-status').value;
+      const dateFilter = document.getElementById('filter-date').value;
+
+      let filtered = allRequests;
+
+      if (searchTerm) {
+        filtered = filtered.filter(r => 
+          r.student_name.toLowerCase().includes(searchTerm) ||
+          r.student_id.toLowerCase().includes(searchTerm) ||
+          r.class_room.toLowerCase().includes(searchTerm)
+        );
+      }
+
+      if (statusFilter !== 'all') {
+        filtered = filtered.filter(r => r.status === statusFilter);
+      }
+
+      if (dateFilter) {
+        filtered = filtered.filter(r => r.leave_date === dateFilter);
+      }
+
+      renderTeacherRequests(filtered);
+    }
+
+    function renderTeacherRequests(requests) {
+      const container = document.getElementById('teacher-requests-list');
+
+      if (requests.length === 0) {
+        container.innerHTML = `
+          <div class="text-center text-gray-500 py-8">
+            <div class="text-4xl mb-2">📭</div>
+            <p>ไม่พบคำขอลา</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = requests
+        .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+        .map(req => `
+          <div class="border-2 rounded-xl p-4 ${getStatusBorderClass(req.status)} hover:shadow-lg transition-all fade-in-up">
+            <div class="flex justify-between items-start">
+              <div class="flex-1">
+                <div class="flex items-center gap-2 mb-2">
+                  <span class="text-xl">🎒</span>
+                  <span class="font-bold text-lg">${req.student_name}</span>
+                  <span class="px-3 py-1 rounded-full text-sm font-medium ${getStatusClass(req.status)}">
+                    ${getStatusText(req.status)}
+                  </span>
+                </div>
+                <div class="grid grid-cols-2 gap-2 text-sm text-gray-600 mb-2">
+                  <p>🔢 รหัส: ${req.student_id}</p>
+                  <p>🏫 ชั้น: ${req.class_room}</p>
+                  <p>📅 วันที่: ${formatDate(req.leave_date)}</p>
+                  <p>⏰ เวลา: ${req.leave_time} น.</p>
+                </div>
+                <p class="text-sm bg-gray-50 p-2 rounded-lg">📋 ${req.reason}</p>
+                <p class="text-sm text-gray-600 mt-2">👨‍👩‍👧 ผู้ปกครอง: ${req.parent_name} (${req.parent_phone})</p>
+                ${req.reject_reason ? `<p class="text-sm text-red-600 mt-2 bg-red-50 p-2 rounded-lg">❌ เหตุผล: ${req.reject_reason}</p>` : ''}
+              </div>
+              <div class="flex flex-col gap-2 ml-4">
+                <button onclick="viewDetail('${req.__backendId}')" class="px-3 py-2 bg-blue-100 text-blue-600 rounded-lg text-sm hover:bg-blue-200 transition-colors">
+                  📄 ดูรายละเอียด
+                </button>
+                ${req.status === 'pending' ? `
+                  <button onclick="approveRequest('${req.__backendId}')" class="px-3 py-2 bg-green-500 text-white rounded-lg text-sm hover:bg-green-600 transition-colors">
+                    ✅ อนุมัติ
+                  </button>
+                  <button onclick="openRejectModal('${req.__backendId}')" class="px-3 py-2 bg-red-500 text-white rounded-lg text-sm hover:bg-red-600 transition-colors">
+                    ❌ ไม่อนุมัติ
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+          </div>
+        `).join('');
+    }
+
+    // View Detail Modal
+    function viewDetail(id) {
+      const req = allRequests.find(r => r.__backendId === id);
+      if (!req) return;
+
+      const modal = document.getElementById('detail-modal');
+      const content = document.getElementById('modal-content');
+
+      content.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-center gap-3 p-4 bg-gradient-to-r from-green-50 to-blue-50 rounded-xl">
+            <div class="w-16 h-16 bg-gradient-to-br from-green-400 to-blue-500 rounded-full flex items-center justify-center text-white text-2xl">
+              🎒
+            </div>
+            <div>
+              <p class="font-bold text-xl">${req.student_name}</p>
+              <p class="text-gray-500">${req.class_room} | รหัส: ${req.student_id}</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div class="bg-gray-50 p-3 rounded-xl">
+              <p class="text-xs text-gray-500 mb-1">📅 วันที่ลา</p>
+              <p class="font-semibold">${formatDate(req.leave_date)}</p>
+            </div>
+            <div class="bg-gray-50 p-3 rounded-xl">
+              <p class="text-xs text-gray-500 mb-1">⏰ เวลาออก</p>
+              <p class="font-semibold">${req.leave_time} น.</p>
+            </div>
+            ${req.return_time ? `
+              <div class="bg-gray-50 p-3 rounded-xl col-span-2">
+                <p class="text-xs text-gray-500 mb-1">🕐 เวลากลับ (คาดการณ์)</p>
+                <p class="font-semibold">${req.return_time} น.</p>
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="bg-blue-50 p-4 rounded-xl">
+            <p class="text-xs text-gray-500 mb-1">📋 เหตุผลการลา</p>
+            <p class="font-medium">${req.reason}</p>
+          </div>
+
+          <div class="border-t pt-4">
+            <p class="font-semibold mb-3">👨‍👩‍👧 ข้อมูลผู้ปกครอง</p>
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <p class="text-xs text-gray-500 mb-1">ชื่อ</p>
+                <p class="font-medium">${req.parent_name}</p>
+              </div>
+              <div>
+                <p class="text-xs text-gray-500 mb-1">เบอร์โทร</p>
+                <p class="font-medium">${req.parent_phone}</p>
+              </div>
+            </div>
+            ${req.parent_image ? `
+              <div class="mt-3">
+                <p class="text-xs text-gray-500 mb-2">📷 รูปผู้ปกครอง</p>
+                <img src="${req.parent_image}" alt="ผู้ปกครอง" class="max-h-48 rounded-xl shadow-lg">
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="flex items-center justify-between p-4 ${getStatusBgClass(req.status)} rounded-xl">
+            <div>
+              <p class="text-xs text-gray-500 mb-1">สถานะ</p>
+              <p class="font-bold text-lg">${getStatusText(req.status)}</p>
+            </div>
+            ${req.approved_by ? `
+              <div class="text-right">
+                <p class="text-xs text-gray-500 mb-1">ดำเนินการโดย</p>
+                <p class="font-medium">${req.approved_by}</p>
+                <p class="text-xs text-gray-400">${req.approved_at ? formatDateTime(req.approved_at) : ''}</p>
+              </div>
+            ` : ''}
+          </div>
+
+          ${req.reject_reason ? `
+            <div class="bg-red-50 p-4 rounded-xl border border-red-200">
+              <p class="text-xs text-red-500 mb-1">❌ หมายเหตุไม่อนุมัติ</p>
+              <p class="text-red-700 font-medium">${req.reject_reason}</p>
+            </div>
+          ` : ''}
+        </div>
+      `;
+
+      modal.classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('detail-modal').classList.add('hidden');
+    }
+
+    // Approve Request
+    async function approveRequest(id) {
+      const req = allRequests.find(r => r.__backendId === id);
+      if (!req) return;
+
+      const updatedReq = {
+        ...req,
+        status: 'approved',
+        approved_by: currentUser.username || 'ครู',
+        approved_at: new Date().toISOString()
+      };
+
+      try {
+        const result = await window.dataSdk.update(updatedReq);
+        if (result.isOk) {
+          showToast('อนุมัติคำขอสำเร็จ');
+        } else {
+          showToast('เกิดข้อผิดพลาด กรุณาลองใหม่', 'error');
+        }
+      } catch (err) {
+        console.error('Approve error:', err);
+        showToast('เกิดข้อผิดพลาด', 'error');
+      }
+    }
+
+    // Reject Modal
+    function openRejectModal(id) {
+      rejectingRequestId = id;
+      document.getElementById('reject-reason-input').value = '';
+      document.getElementById('reject-modal').classList.remove('hidden');
+    }
+
+    function closeRejectModal() {
+      rejectingRequestId = null;
+      document.getElementById('reject-modal').classList.add('hidden');
+    }
+
+    async function confirmReject() {
+      if (!rejectingRequestId) return;
+
+      const reason = document.getElementById('reject-reason-input').value.trim();
+      if (!reason) {
+        showToast('กรุณาระบุเหตุผลที่ไม่อนุมัติ', 'error');
+        return;
+      }
+
+      const req = allRequests.find(r => r.__backendId === rejectingRequestId);
+      if (!req) return;
+
+      const updatedReq = {
+        ...req,
+        status: 'rejected',
+        reject_reason: reason,
+        approved_by: currentUser.username || 'ครู',
+        approved_at: new Date().toISOString()
+      };
+
+      try {
+        const result = await window.dataSdk.update(updatedReq);
+        if (result.isOk) {
+          showToast('บันทึกการไม่อนุมัติแล้ว');
+          closeRejectModal();
+        } else {
+          showToast('เกิดข้อผิดพลาด กรุณาลองใหม่', 'error');
+        }
+      } catch (err) {
+        console.error('Reject error:', err);
+        showToast('เกิดข้อผิดพลาด', 'error');
+      }
+    }
+
+    // Update All Views
+    function updateAllViews() {
+      if (currentUserType === 'student') {
+        updateStudentHistory();
+      } else if (currentUserType === 'teacher') {
+        updateTeacherView();
+      }
+    }
+
+    // Utility Functions
+    function formatDate(dateStr) {
+      if (!dateStr) return '-';
+      const date = new Date(dateStr);
+      return date.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    function formatDateTime(dateStr) {
+      if (!dateStr) return '-';
+      const date = new Date(dateStr);
+      return date.toLocaleString('th-TH', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    }
+
+    function getStatusClass(status) {
+      switch (status) {
+        case 'pending': return 'status-pending';
+        case 'approved': return 'status-approved';
+        case 'rejected': return 'status-rejected';
+        default: return 'bg-gray-100 text-gray-600';
+      }
+    }
+
+    function getStatusBgClass(status) {
+      switch (status) {
+        case 'pending': return 'bg-yellow-50';
+        case 'approved': return 'bg-green-50';
+        case 'rejected': return 'bg-red-50';
+        default: return 'bg-gray-50';
+      }
+    }
+
+    function getStatusBorderClass(status) {
+      switch (status) {
+        case 'pending': return 'border-yellow-300';
+        case 'approved': return 'border-green-300';
+        case 'rejected': return 'border-red-300';
+        default: return 'border-gray-200';
+      }
+    }
+
+    function getStatusText(status) {
+      switch (status) {
+        case 'pending': return '⏳ รอดำเนินการ';
+        case 'approved': return '✅ อนุมัติแล้ว';
+        case 'rejected': return '❌ ไม่อนุมัติ';
+        default: return status;
+      }
+    }
+
+    // Initialize
+    initApp();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9cb549e0031472da',t:'MTc3MDY2MDI2MC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
